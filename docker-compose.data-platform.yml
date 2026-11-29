@@ -1,0 +1,38 @@
+name: onestopbank-data-platform
+services:
+  mongodb:
+    image: mongo:7
+    profiles: ["mongodb"]
+    ports: ["27017:27017"]
+    volumes: [mongo_data:/data/db]
+  cassandra:
+    image: cassandra:5
+    profiles: ["cassandra"]
+    ports: ["9042:9042"]
+    environment: { CASSANDRA_CLUSTER_NAME: onestopbank-local }
+    volumes: [cassandra_data:/var/lib/cassandra]
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.12
+    profiles: ["analytics"]
+    ports: ["8123:8123", "9000:9000"]
+    volumes: [clickhouse_data:/var/lib/clickhouse]
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.1
+    profiles: ["search"]
+    environment: ["discovery.type=single-node", "xpack.security.enabled=false", "ES_JAVA_OPTS=-Xms512m -Xmx512m"]
+    ports: ["9200:9200"]
+    volumes: [elastic_data:/usr/share/elasticsearch/data]
+  rabbitmq:
+    image: rabbitmq:4-management
+    profiles: ["messaging"]
+    ports: ["5672:5672", "15672:15672"]
+  nats:
+    image: nats:2-alpine
+    profiles: ["messaging"]
+    command: ["-js", "-m", "8222"]
+    ports: ["4222:4222", "8222:8222"]
+volumes:
+  mongo_data: {}
+  cassandra_data: {}
+  clickhouse_data: {}
+  elastic_data: {}

@@ -1,0 +1,41 @@
+# Optional Vault Agent Injector example. Requires Vault Injector and Kubernetes auth.
+# Replace the role/path for the target environment; do not put secret values here.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: banking-api
+  namespace: onestopbank
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banking-api-vault-example
+  namespace: onestopbank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: banking-api-vault-example
+  template:
+    metadata:
+      labels:
+        app: banking-api-vault-example
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "onestopbank-banking-api"
+        vault.hashicorp.com/agent-inject-secret-runtime: "kv/data/onestopbank/runtime"
+        vault.hashicorp.com/agent-inject-template-runtime: |
+          {{- with secret "kv/data/onestopbank/runtime" -}}
+          {{ .Data.data | toJSON }}
+          {{- end }}
+    spec:
+      serviceAccountName: banking-api
+      containers:
+        - name: app
+          image: ghcr.io/example/onestopbank-banking-api:REPLACE_WITH_IMMUTABLE_TAG
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]

@@ -1,0 +1,32 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: payment-service
+  datasource:
+    url: ${PAYMENT_DATABASE_URL:jdbc:postgresql://localhost:5432/onestopbank}
+    username: ${POSTGRES_USER:onestopbank}
+    password: ${POSTGRES_PASSWORD:local_dev_only_change_me}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/onestopbank}
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:5173}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+  ledger:
+    base-url: ${LEDGER_BASE_URL:http://localhost:8083}
+    merchant-settlement-account-id: ${MERCHANT_SETTLEMENT_ACCOUNT_ID:}

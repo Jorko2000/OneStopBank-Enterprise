@@ -1,0 +1,34 @@
+groups:
+  - name: onestopbank-bff
+    rules:
+      - alert: BankingBFFDown
+        expr: up{job="banking-bff"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: Banking BFF scrape target is down
+          description: Prometheus cannot scrape the Banking BFF for at least one minute.
+      - alert: BankingBFFHigh5xxRate
+        expr: sum(rate(onestopbank_http_requests_total{job="banking-bff",status=~"5.."}[5m])) / clamp_min(sum(rate(onestopbank_http_requests_total{job="banking-bff"}[5m])), 0.001) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: Banking BFF 5xx rate exceeds 5 percent
+      - alert: BankingBFFHighP95Latency
+        expr: histogram_quantile(0.95, sum by (le) (rate(onestopbank_http_request_duration_seconds_bucket{job="banking-bff"}[5m]))) > 1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: Banking BFF p95 latency exceeds one second
+      - alert: RedisExporterDown
+        expr: up{job="redis-exporter"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: Redis metrics exporter is unavailable
+      - alert: KafkaExporterDown
+        expr: up{job="kafka-exporter"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: Kafka metrics exporter is unavailable

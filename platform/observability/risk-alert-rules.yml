@@ -1,0 +1,21 @@
+groups:
+  - name: onestopbank-risk-event-pipeline
+    rules:
+      - alert: RiskEventPublishFailures
+        expr: increase(onestopbank_risk_outbox_publish_failures_total[10m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+          service: transaction-service
+        annotations:
+          summary: Risk event outbox publishing is failing
+          description: Risk decision events have failed to publish during the last 10 minutes.
+      - alert: TransactionServiceUnavailable
+        expr: up{job="java-transaction-service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: transaction-service
+        annotations:
+          summary: Transaction service scrape target is unavailable
+          description: Prometheus cannot scrape the transaction service.

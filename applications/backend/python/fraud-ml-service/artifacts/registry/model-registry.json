@@ -1,0 +1,41 @@
+{
+  "registry_version": 1,
+  "selection_metric": "average_precision",
+  "selected_model": "random_forest",
+  "models": {
+    "logistic_regression": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "average_precision": 1.0
+    },
+    "random_forest": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "average_precision": 1.0
+    },
+    "gradient_boosting": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "average_precision": 1.0
+    }
+  },
+  "feature_names": [
+    "log_amount_minor",
+    "transactions_last_hour",
+    "transactions_last_5m",
+    "cumulative_amount_24h_minor",
+    "new_device",
+    "new_beneficiary",
+    "country_changed",
+    "ip_country_mismatch",
+    "channel_mobile",
+    "channel_api"
+  ],
+  "warning": "Offline comparison only. Synthetic data metrics are not evidence of production performance."
+}

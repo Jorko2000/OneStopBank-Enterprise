@@ -1,0 +1,54 @@
+openapi: 3.0.3
+info:
+  title: OneStopBank Unified Banking Gateway
+  version: 1.0.0
+  description: Shared API gateway contract consumed by JavaScript, React and Angular applications.
+servers:
+  - url: http://localhost:8091
+security:
+  - bearerAuth: []
+paths:
+  /health/live:
+    get:
+      security: []
+      summary: Liveness probe
+      responses:
+        '200': { description: Service is alive }
+  /api/v1/session:
+    get:
+      summary: Current authenticated identity
+      responses:
+        '200': { description: Session identity and realm roles }
+        '401': { description: Authentication required }
+  /api/v1/proxy/{service}/{path}:
+    parameters:
+      - name: service
+        in: path
+        required: true
+        schema: { type: string, enum: [accounts, transactions, compliance, analytics] }
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      summary: Forward an allowlisted GET request to a banking service
+      responses:
+        '200': { description: Upstream response }
+        '401': { description: Authentication required }
+        '403': { description: Insufficient role for operations services }
+        '404': { description: Unknown service or route }
+        '500': { description: Upstream request failed }
+    post:
+      summary: Forward an allowlisted POST request to a banking service
+      responses:
+        '200': { description: Upstream response }
+        '201': { description: Upstream created resource }
+        '400': { description: Invalid request }
+        '401': { description: Authentication required }
+        '403': { description: Insufficient role for operations services }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,3 @@
+package com.onestopbank.treasury.domain;
+import java.util.Comparator; import java.util.List;
+public final class PaymentRouter { private PaymentRouter(){} public static PaymentRoute select(String currency,long amountMinor,List<PaymentRoute> routes){ if(currency==null||currency.isBlank()||amountMinor<=0) throw new IllegalArgumentException("currency and positive amount are required"); return routes.stream().filter(r->r.supports(currency,amountMinor)).min(Comparator.comparingInt(PaymentRoute::priority).thenComparing(PaymentRoute::routeId)).orElseThrow(()->new IllegalStateException("no payment route supports requested payment")); } }

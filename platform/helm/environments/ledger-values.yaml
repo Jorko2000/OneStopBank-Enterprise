@@ -1,0 +1,9 @@
+fullnameOverride: ledger-service
+image:
+  repository: ghcr.io/REPLACE_OWNER/onestopbank-ledger-service
+  tag: REPLACE_TAG
+containerPort: 8083
+service:
+  port: 8083
+autoscaling:
+  enabled: true

@@ -1,0 +1,24 @@
+name: Go Risk Engine
+on:
+  push:
+    paths:
+      - "applications/backend/go/risk-engine/**"
+      - ".github/workflows/go-risk-engine.yml"
+  pull_request:
+    paths:
+      - "applications/backend/go/risk-engine/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: applications/backend/go/risk-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+      - run: gofmt -w .
+      - run: go vet ./...
+      - run: go test -race -cover ./...

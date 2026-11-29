@@ -1,0 +1,19 @@
+{
+  "uid": "onestopbank-platform-health",
+  "title": "OneStopBank - Platform Health",
+  "tags": ["onestopbank", "sre", "observability"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    { "id": 1, "type": "stat", "title": "BFF availability", "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 }, "targets": [{ "expr": "up{job=\"banking-bff\"}", "refId": "A" }], "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }] }, "overrides": [] } },
+    { "id": 2, "type": "timeseries", "title": "BFF requests per second", "gridPos": { "h": 8, "w": 9, "x": 6, "y": 0 }, "targets": [{ "expr": "sum by (status) (rate(onestopbank_http_requests_total{job=\"banking-bff\"}[5m]))", "legendFormat": "{{status}}", "refId": "A" }] },
+    { "id": 3, "type": "timeseries", "title": "BFF p95 latency", "gridPos": { "h": 8, "w": 9, "x": 15, "y": 0 }, "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(onestopbank_http_request_duration_seconds_bucket{job=\"banking-bff\"}[5m])))", "legendFormat": "p95", "refId": "A" }] },
+    { "id": 4, "type": "timeseries", "title": "Kafka consumer lag", "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 }, "targets": [{ "expr": "sum by (consumergroup, topic) (kafka_consumergroup_lag)", "legendFormat": "{{consumergroup}} / {{topic}}", "refId": "A" }] },
+    { "id": 5, "type": "timeseries", "title": "Redis memory usage", "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 }, "targets": [{ "expr": "redis_memory_used_bytes", "legendFormat": "used bytes", "refId": "A" }] },
+    { "id": 6, "type": "timeseries", "title": "BFF HTTP 5xx ratio", "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 }, "targets": [{ "expr": "sum(rate(onestopbank_http_requests_total{job=\"banking-bff\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(onestopbank_http_requests_total{job=\"banking-bff\"}[5m])), 0.001)", "legendFormat": "5xx ratio", "refId": "A" }] },
+    { "id": 7, "type": "timeseries", "title": "Redis connected clients", "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 }, "targets": [{ "expr": "redis_connected_clients", "legendFormat": "clients", "refId": "A" }] }
+  ]
+}

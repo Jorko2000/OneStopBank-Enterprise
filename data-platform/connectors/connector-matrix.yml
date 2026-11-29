@@ -1,0 +1,8 @@
+connectors:
+  postgresql: { role: system-of-record, enabled: true }
+  oracle: { role: core-banking-adapter, enabled: false, secretRef: oracle/readonly }
+  mongodb: { role: customer-document-projection, enabled: false, secretRef: mongodb/projection }
+  redis: { role: cache-and-rate-limits, enabled: true, secretRef: redis/application }
+  cassandra: { role: notification-timeline-projection, enabled: false, secretRef: cassandra/projection }
+  clickhouse: { role: analytical-warehouse, enabled: false, secretRef: clickhouse/analytics }
+  elasticsearch: { role: operational-search-index, enabled: false, secretRef: elasticsearch/indexer }

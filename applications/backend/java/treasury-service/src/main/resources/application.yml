@@ -1,0 +1,20 @@
+server:
+  port: ${TREASURY_PORT:8089}
+spring:
+  application:
+    name: treasury-service
+  datasource:
+    url: ${TREASURY_DB_URL:jdbc:postgresql://localhost:5432/onestopbank}
+    username: ${POSTGRES_USER:onestopbank}
+    password: ${POSTGRES_PASSWORD:local_dev_only_change_me}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

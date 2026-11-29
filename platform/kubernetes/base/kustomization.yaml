@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - ledger-deployment.yaml
+  - transaction-deployment.yaml
+  - network-policy.yaml
+  - ledger-service-hpa.yaml
+  - ledger-service-pdb.yaml
+  - transaction-service-hpa.yaml
+  - transaction-service-pdb.yaml

@@ -1,0 +1,8 @@
+syntax = "proto3";
+package onestopbank.events.v1;
+option java_multiple_files = true;
+
+message Money { int64 amount_minor = 1; string currency = 2; }
+message TransactionPosted { string event_id = 1; string transaction_id = 2; string customer_id = 3; Money amount = 4; string occurred_at = 5; }
+message EventAck { bool accepted = 1; string reason = 2; }
+service TransactionEventIngestion { rpc Publish(TransactionPosted) returns (EventAck); }

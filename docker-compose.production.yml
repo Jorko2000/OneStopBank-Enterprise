@@ -1,0 +1,30 @@
+# Production-oriented overrides. Supply every required value through a protected
+# deployment environment or secret manager; never commit a populated env file.
+services:
+  postgres:
+    ports: []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+  redis:
+    ports: []
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD}", "--appendonly", "yes", "--appendfsync", "everysec"]
+  kafka:
+    ports: []
+  keycloak:
+    command: ["start", "--import-realm", "--hostname-strict=true", "--http-enabled=false"]
+  fraud-ml-service:
+    ports: []
+  fraud-stream-consumer:
+    ports: []
+  compliance-service:
+    ports: []
+  treasury-service:
+    ports: []
+  banking-bff:
+    ports: []
+  kafka-ui:
+    profiles: ["operations"]
+  grafana:
+    ports: []
+  prometheus:
+    ports: []

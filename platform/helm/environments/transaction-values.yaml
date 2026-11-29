@@ -1,0 +1,9 @@
+fullnameOverride: transaction-service
+image:
+  repository: ghcr.io/REPLACE_OWNER/onestopbank-transaction-service
+  tag: REPLACE_TAG
+containerPort: 8084
+service:
+  port: 8084
+autoscaling:
+  enabled: true

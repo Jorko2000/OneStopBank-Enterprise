@@ -1,0 +1,1 @@
+{"name":"BANKING_AUDIT","subjects":["banking.audit.>"],"retention":"limits","max_age":2592000000000000,"storage":"file","num_replicas":1,"duplicate_window":120000000000}

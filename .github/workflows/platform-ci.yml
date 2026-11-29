@@ -1,0 +1,97 @@
+name: OneStopBank platform CI
+
+on:
+  pull_request:
+    paths:
+      - "applications/**"
+      - "platform/**"
+      - ".github/workflows/**"
+  push:
+    branches: [main]
+    paths:
+      - "applications/**"
+      - "platform/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+jobs:
+  java-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [account-service, ledger-service, transaction-service]
+    defaults:
+      run:
+        working-directory: applications/backend/java/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: mvn -B -ntp verify
+
+  go-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [risk-engine, notification-engine, reconciliation-engine]
+    defaults:
+      run:
+        working-directory: applications/backend/go/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: gofmt -w .
+      - run: go vet ./...
+      - run: go test -race -cover ./...
+
+  python-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: applications/backend/python/fraud-ml-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: applications/backend/python/fraud-ml-service/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q .
+
+  angular-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: applications/frontend/angular-admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm install
+      - run: npm run build
+
+  config-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - run: helm lint platform/helm/spring-service
+      - run: terraform -chdir=platform/terraform/aws fmt -check -recursive

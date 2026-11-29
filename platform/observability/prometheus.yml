@@ -1,0 +1,41 @@
+rule_files:
+  - /etc/prometheus/risk-alert-rules.yml
+  - /etc/prometheus/alert-rules.yml
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+  - job_name: go-risk-engine
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:8081"]
+  - job_name: java-ledger-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8083"]
+  - job_name: java-transaction-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8084"]
+  - job_name: java-compliance-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["compliance-service:8087"]
+  - job_name: banking-bff
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["banking-bff:8091"]
+  - job_name: redis-exporter
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+  - job_name: kafka-exporter
+    static_configs:
+      - targets: ["kafka-exporter:9308"]
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:9464"]

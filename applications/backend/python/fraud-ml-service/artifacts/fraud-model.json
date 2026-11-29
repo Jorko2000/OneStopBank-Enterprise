@@ -1,0 +1,28 @@
+{
+  "model_version": "fraud-logistic-v1",
+  "algorithm": "StandardScaler + LogisticRegression",
+  "training_examples": 600,
+  "fraud_examples": 117,
+  "legitimate_examples": 483,
+  "metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "average_precision": 1.0,
+    "confusion_matrix": [
+      [
+        121,
+        0
+      ],
+      [
+        0,
+        29
+      ]
+    ],
+    "test_examples": 150
+  },
+  "threshold": 0.5,
+  "data_notice": "Metrics are from the supplied labeled dataset; synthetic demo data is not evidence of real-world performance."
+}

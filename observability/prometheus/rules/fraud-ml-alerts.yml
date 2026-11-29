@@ -1,0 +1,24 @@
+groups:
+  - name: onestopbank-fraud-ml
+    rules:
+      - alert: FraudScoringErrorRateHigh
+        expr: sum(rate(fraud_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(fraud_http_requests_total[5m])), 1e-9) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Fraud service HTTP 5xx rate is elevated
+      - alert: FraudScoringLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(fraud_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Fraud service p95 latency exceeds one second
+      - alert: FraudFeatureDriftHigh
+        expr: fraud_feature_population_stability_index >= 0.2
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: A monitored fraud feature has a high PSI screening value

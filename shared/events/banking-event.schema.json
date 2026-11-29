@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onestopbank.local/schemas/banking-event.schema.json",
+  "title": "OneStopBank Banking Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventType", "subject", "aggregateId", "data"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "enum": ["ACCOUNT_BALANCE_CHANGED", "TRANSACTION_STATUS_CHANGED", "RISK_REVIEW_CREATED", "PAYMENT_POSTED"] },
+    "subject": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Keycloak subject (sub) allowed to receive the event; '*' is reserved for explicitly approved broadcasts." },
+    "aggregateId": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "data": { "type": "object", "additionalProperties": true }
+  }
+}

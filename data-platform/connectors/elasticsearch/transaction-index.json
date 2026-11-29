@@ -1,0 +1,1 @@
+{"settings":{"number_of_shards":1,"number_of_replicas":0},"mappings":{"properties":{"transactionId":{"type":"keyword"},"customerId":{"type":"keyword"},"status":{"type":"keyword"},"reference":{"type":"search_as_you_type"},"amountMinor":{"type":"long"},"currency":{"type":"keyword"},"createdAt":{"type":"date"}}}}

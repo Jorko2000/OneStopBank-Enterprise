@@ -1,0 +1,10 @@
+package com.onestopbank.treasury.domain;
+import static org.junit.jupiter.api.Assertions.*; import java.time.*; import java.util.*; import org.junit.jupiter.api.Test;
+class PaymentOrchestrationTest {
+ @Test void deterministicRouting(){var a=new PaymentRoute("b-route","B",Set.of("EUR"),1,100000,1,true);var b=new PaymentRoute("a-route","A",Set.of("EUR"),1,100000,1,true);assertEquals("a-route",PaymentRouter.select("EUR",500,List.of(a,b)).routeId());}
+ @Test void noRouteFailsClosed(){assertThrows(IllegalStateException.class,()->PaymentRouter.select("USD",100,List.of(new PaymentRoute("eu","EU",Set.of("EUR"),1,1000,1,true))));}
+ @Test void retryIsBounded(){var p=new RetryPolicy(4,Duration.ofSeconds(2),Duration.ofSeconds(5),2);assertEquals(Duration.ofSeconds(2),p.delayBeforeAttempt(1));assertEquals(Duration.ofSeconds(4),p.delayBeforeAttempt(2));assertEquals(Duration.ofSeconds(5),p.delayBeforeAttempt(3));assertFalse(p.mayRetry(4,true));}
+ @Test void breakerTransitions(){var t=Instant.parse("2026-01-01T00:00:00Z");var b=new CircuitBreaker(2,Duration.ofSeconds(10));b.recordFailure(t);b.recordFailure(t);assertFalse(b.allowRequest(t));assertEquals(CircuitBreaker.State.HALF_OPEN,b.stateAt(t.plusSeconds(10)));b.recordSuccess(t.plusSeconds(10));assertEquals(CircuitBreaker.State.CLOSED,b.stateAt(t.plusSeconds(10)));}
+ @Test void makerCheckerAndEntitlement(){assertThrows(IllegalArgumentException.class,()->new PaymentApproval(UUID.randomUUID(),"alice","alice",PaymentApproval.Decision.APPROVED,null,Instant.now()));var a=new PaymentApproval(UUID.randomUUID(),"alice","bob",PaymentApproval.Decision.APPROVED,null,Instant.now());PaymentApproval.requireApproved(a,Set.of("bob"));assertThrows(IllegalStateException.class,()->PaymentApproval.requireApproved(a,Set.of("carol")));}
+ @Test void outboxRetryPreservesIdentity(){var id=UUID.randomUUID();var now=Instant.now();var e=new PaymentOutboxEvent(id,UUID.randomUUID(),"PaymentQueued","{}",now,0,now);var retry=e.failedAttempt(now.plusSeconds(30));assertEquals(id,retry.eventId());assertEquals(1,retry.deliveryAttempts());assertEquals(now.plusSeconds(30),retry.nextAttemptAt());}
+}

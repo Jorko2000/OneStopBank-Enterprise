@@ -1,0 +1,36 @@
+apiVersion: onestopbank.io/v1
+kind: ServiceLevelObjectives
+metadata:
+  name: banking-platform-baseline
+spec:
+  measurementWindow: 30d
+  objectives:
+    - name: customer-api-availability
+      service: banking-bff
+      target: 99.9
+      unit: percent
+      sli: successful_requests / eligible_requests
+      exclusions: [planned_maintenance, client_cancelled_requests]
+    - name: payment-acceptance-latency
+      service: payment-service
+      target: 0.99
+      unit: fraction_under_1500ms
+      sli: payment_acceptance_duration_seconds
+    - name: fraud-scoring-latency
+      service: fraud-intelligence
+      target: 0.99
+      unit: fraction_under_300ms
+      sli: fraud_scoring_duration_seconds
+    - name: event-processing-freshness
+      service: kafka-consumers
+      target: 0.99
+      unit: fraction_under_60s
+      sli: event_processing_lag_seconds
+  errorBudgetPolicy:
+    burnRateFast: 14.4
+    burnRateSlow: 6
+    freezeNonEmergencyReleasesWhenBudgetExhausted: true
+    requireIncidentReviewBeforeBudgetReset: true
+  notes:
+    - Targets are proposed portfolio SLOs, not measured commitments.
+    - Define exact metric names and labels before enabling production alerts.

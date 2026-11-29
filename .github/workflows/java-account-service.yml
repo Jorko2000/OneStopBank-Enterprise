@@ -1,0 +1,24 @@
+name: Java Account Service
+on:
+  push:
+    paths:
+      - "applications/backend/java/account-service/**"
+      - ".github/workflows/java-account-service.yml"
+  pull_request:
+    paths:
+      - "applications/backend/java/account-service/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: applications/backend/java/account-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: mvn -B test

@@ -1,0 +1,33 @@
+apiVersion: onestopbank.io/v1
+kind: ResiliencePolicy
+metadata:
+  name: banking-downstream-calls
+spec:
+  defaults:
+    connectTimeoutMs: 500
+    responseTimeoutMs: 2000
+    maxAttempts: 3
+    backoff:
+      strategy: exponential
+      initialDelayMs: 200
+      maximumDelayMs: 1500
+      jitter: full
+  retryable:
+    httpStatus: [408, 429, 500, 502, 503, 504]
+    exceptions: [ConnectException, SocketTimeoutException]
+  neverRetry:
+    operations: [ledger_posting, payment_capture, external_transfer_submission]
+    note: Retry only with a durable idempotency key and confirmed downstream semantics.
+  circuitBreaker:
+    slidingWindowSize: 20
+    minimumCalls: 10
+    failureRateThresholdPercent: 50
+    openStateSeconds: 20
+    halfOpenPermittedCalls: 3
+  bulkheads:
+    paymentExecution:
+      maxConcurrentCalls: 32
+      maxQueueSize: 64
+    fraudScoring:
+      maxConcurrentCalls: 64
+      maxQueueSize: 128

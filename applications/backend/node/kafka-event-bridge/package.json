@@ -1,0 +1,18 @@
+{
+  "name": "onestopbank-kafka-event-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/consumer.js",
+    "test": "node --test",
+    "start:projection": "node src/projection/consumer.js"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4",
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

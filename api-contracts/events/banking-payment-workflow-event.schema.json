@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onestopbank.local/schemas/banking-payment-workflow-event.schema.json",
+  "title": "Banking payment workflow event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "paymentId", "occurredAt", "correlationId", "payload"],
+  "properties": {
+    "eventId": {"type": "string", "format": "uuid"},
+    "eventType": {"type": "string", "enum": ["PAYMENT_ACCEPTED", "PAYMENT_REJECTED", "PAYMENT_SETTLED", "PAYMENT_COMPENSATION_REQUIRED"]},
+    "paymentId": {"type": "string", "format": "uuid"},
+    "occurredAt": {"type": "string", "format": "date-time"},
+    "correlationId": {"type": "string", "minLength": 1, "maxLength": 128},
+    "causationId": {"type": "string", "maxLength": 128},
+    "payload": {"type": "object", "required": ["currency", "amountMinor", "status"], "properties": {"currency": {"type": "string", "pattern": "^[A-Z]{3}$"}, "amountMinor": {"type": "integer", "minimum": 1}, "status": {"type": "string"}, "reasonCode": {"type": "string"}}}
+  }
+}

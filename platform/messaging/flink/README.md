@@ -1,0 +1,3 @@
+# Apache Flink streaming analytics profile
+
+Use Flink for event-time windows, keyed aggregation and late-event handling when throughput/latency requirements justify a separate stream processor. Suggested job: Kafka `banking.transaction.posted` → validate schema/event id → watermark on `occurredAt` → 5-minute customer velocity windows → emit `banking.fraud.velocity-signals`. Keep the Go risk engine as the decision authority until a versioned decision contract and shadow-mode comparison are approved. Configure checkpoints to durable object storage, exactly-once Kafka sink where supported, savepoints for upgrades, state TTL, backpressure alerts and DLQ policy. This folder documents the deployment profile; no Flink job is claimed as production-tested.

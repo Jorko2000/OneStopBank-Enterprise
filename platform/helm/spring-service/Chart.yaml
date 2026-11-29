@@ -1,0 +1,6 @@
+apiVersion: v2
+name: spring-service
+description: Reusable deployment chart for OneStopBank Spring Boot services
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
