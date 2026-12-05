@@ -1,0 +1,40 @@
+ONESTOPBANK REACT CUSTOMER PORTAL — HOTFIX 5
+
+This hotfix fixes the missing-service problem by making banking-bff and customer-portal normal Compose services (no profile flags required).
+
+IMPORTANT: Extract/merge this patch into the existing OneStopBank-Enterprise project root. It must overwrite the existing docker-compose.yml. Keep the existing .env file and Docker volumes.
+
+Expected project root, e.g.:
+C:\Users\PC\Desktop\New folder (3)\OneStopBank-Enterprise
+
+Files supplied:
+- docker-compose.yml (replace the project's root docker-compose.yml)
+- applications/frontend/react-customer/Dockerfile.dev
+- applications/frontend/react-customer/.dockerignore
+- applications/frontend/react-customer/vite.config.ts
+- scripts/start-customer-portal.ps1
+
+After copying, open PowerShell in the project root and run:
+  docker compose config -q
+  docker compose config --services
+
+The service list must include:
+  banking-bff
+  customer-portal
+
+Then run:
+  docker compose up -d --build customer-portal banking-bff
+
+Check:
+  docker compose ps customer-portal banking-bff
+  docker compose logs --tail=100 customer-portal
+  docker compose logs --tail=100 banking-bff
+
+Open:
+  http://localhost:5173/
+
+Stop any separately running Vite process first (Ctrl+C in its terminal), otherwise host port 5173 may already be occupied.
+
+Do NOT run docker compose down -v. Do NOT delete Docker volumes. Preserve .env.
+
+Note: Customer portal UI startup does not mean all upstream account/transaction APIs are live. The BFF currently points account/transaction services to host.docker.internal:8083 and :8084, so those APIs must be started separately for live account/transfer functionality.

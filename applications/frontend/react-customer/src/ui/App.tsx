@@ -5,12 +5,15 @@ import { identity, initializeIdentity } from '../auth/keycloak';
 import { getMyAccounts, type BankAccount } from '../api/accounts';
 import { createTransfer, getHistory, type TransactionHistoryItem } from '../api/banking';
 
-type AuthState = 'loading' | 'signed-out' | 'signed-in' | 'error';
+type AuthState = 'signed-out' | 'signed-in';
 
 export default function App() {
   const queryClient = useQueryClient();
   const [liveStatus, setLiveStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
-  const [authState, setAuthState] = useState<AuthState>('loading');
+  // Render the public landing page immediately; identity is checked in the background.
+  const [authState, setAuthState] = useState<AuthState>('signed-out');
+  const [identityMessage, setIdentityMessage] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
   const [username, setUsername] = useState('Customer');
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [accountMessage, setAccountMessage] = useState('Loading your accounts…');
@@ -27,23 +30,50 @@ export default function App() {
   const [historySearch, setHistorySearch] = useState('');
 
   useEffect(() => {
+    let active = true;
     initializeIdentity()
       .then((authenticated) => {
+        if (!active) return;
         setAuthState(authenticated ? 'signed-in' : 'signed-out');
+        setIdentityMessage('');
         if (authenticated) {
           setUsername(identity.username);
           getMyAccounts().then((items) => {
+            if (!active) return;
             setAccounts(items);
             setSelectedAccount(items[0]?.accountId ?? '');
             setAccountMessage(items.length ? '' : 'No accounts are linked to this customer yet.');
             if (items[0]) loadHistory(items[0].accountId);
           }).catch((error: unknown) => {
+            if (!active) return;
             setAccountMessage(error instanceof Error ? error.message : 'Unable to load accounts.');
           });
         }
       })
-      .catch(() => setAuthState('error'));
+      .catch((error: unknown) => {
+        // Keycloak being offline must not prevent the public demo page from rendering.
+        console.warn('Keycloak is not available during the initial session check.', error);
+        if (active) {
+          setAuthState('signed-out');
+          setIdentityMessage('Sign-in is temporarily unavailable. Start the local Keycloak service at http://localhost:8180, then try again.');
+        }
+      });
+    return () => { active = false; };
   }, []);
+
+  async function signIn(): Promise<void> {
+    setLoginBusy(true);
+    setIdentityMessage('');
+    try {
+      await identity.login();
+    } catch (error) {
+      setIdentityMessage(error instanceof Error
+        ? `Could not connect to Keycloak: ${error.message}`
+        : 'Could not connect to Keycloak. Check that the local identity service is running.');
+    } finally {
+      setLoginBusy(false);
+    }
+  }
 
   useEffect(() => {
     if (authState !== 'signed-in') return;
@@ -134,17 +164,15 @@ export default function App() {
     }
   }
 
-  if (authState === 'loading') return <main className="center"><div className="loader" /><p>Connecting securely…</p></main>;
-  if (authState === 'error') return <main className="center"><h1>Identity service unavailable</h1><p>Check that the local Keycloak service is running.</p><button onClick={() => window.location.reload()}>Retry</button></main>;
-
   if (authState === 'signed-out') return (
     <main className="welcome">
       <nav><div className="brand"><span>O</span> OneStopBank</div><span className="secure">SECURE DIGITAL BANKING</span></nav>
       <section className="hero">
         <div className="hero-copy"><p className="eyebrow">BANKING, WITHOUT THE FRICTION</p><h1>Your money.<br/><em>Your direction.</em></h1>
           <p className="lead">A clear view of your everyday finances, with secure access and the tools to stay in control.</p>
-          <button onClick={() => identity.login()}>Sign in securely <span>↗</span></button>
+          <button onClick={() => void signIn()} disabled={loginBusy}>{loginBusy ? 'Connecting…' : 'Sign in securely'} <span>↗</span></button>
           <small>Identity protected by OpenID Connect · PKCE</small>
+          {identityMessage && <p className="form-message" role="status">{identityMessage}</p>}
         </div>
         <div className="preview"><div className="preview-top"><span>ACCOUNT OVERVIEW</span><span className="dot">● SECURE</span></div><p className="muted">Total balance</p><h2>€ 8,420.50</h2><div className="chart"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div><div className="preview-foot"><span>Monthly overview</span><b>Illustrative preview</b></div></div>
       </section>

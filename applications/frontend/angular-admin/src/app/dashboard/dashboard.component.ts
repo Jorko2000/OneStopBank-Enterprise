@@ -108,7 +108,7 @@ import { Subscription } from 'rxjs';
     </main>`
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  private readonly auth = inject(KeycloakService);
+  public readonly auth = inject(KeycloakService);
   private readonly operations = inject(OperationsService);
   private readonly bankingEvents = inject(BankingEventsService);
   private eventSubscription?: Subscription;

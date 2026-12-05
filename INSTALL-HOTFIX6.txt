@@ -1,0 +1,24 @@
+OneStopBank Enterprise — Banking BFF Hotfix 6
+
+Purpose
+Fix the TypeScript build errors reported while Docker builds banking-bff:
+- Align @types/express with the Express 4 runtime.
+- Normalize route parameters safely.
+- Use the named pinoHttp export compatible with pino-http 10.4.x.
+
+Apply
+1. Extract this patch into your existing OneStopBank-Enterprise folder.
+2. Allow files to merge/replace.
+3. Keep your existing .env, docker-compose.yml and database volumes.
+4. From the project root, run:
+
+   docker compose build --no-cache banking-bff
+   docker compose up -d banking-bff customer-portal
+
+5. Check:
+
+   docker compose ps banking-bff customer-portal
+   docker compose logs --tail=80 banking-bff
+   docker compose logs --tail=80 customer-portal
+
+This patch only contains the Banking BFF package file and its two changed TypeScript source files.

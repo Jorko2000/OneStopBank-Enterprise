@@ -4,6 +4,12 @@ import { z } from 'zod';
 import { InMemoryOpenBankingStore, isConsentUsable, verifyWebhookSignature } from './domain.js';
 
 const store = new InMemoryOpenBankingStore();
+
+// Express 4 exposes route parameters as strings. This normalizer also safely
+// handles array-shaped parameters from newer Express type definitions.
+function singleRouteParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 const consentInput = z.object({ providerId: z.string().min(2).max(80), scopes: z.array(z.enum(['accounts', 'balances', 'transactions'])).min(1).max(3), expiresInDays: z.number().int().min(1).max(90).default(90) }).strict();
 const paymentInput = z.object({ providerId: z.string().min(2).max(80), debtorAccountId: z.string().uuid(), creditorIban: z.string().regex(/^[A-Z]{2}[0-9A-Z]{13,32}$/), amountMinor: z.number().int().positive().max(100_000_000), currency: z.string().regex(/^[A-Z]{3}$/), reference: z.string().max(140).optional() }).strict();
 
@@ -18,7 +24,9 @@ export function registerOpenBankingRoutes(app: Express): void {
   });
   app.get('/api/v1/open-banking/consents', (req: Request, res: Response) => res.json({ items: store.listConsents(req.user!.subject) }));
   app.post('/api/v1/open-banking/consents/:consentId/revoke', (req: Request, res: Response) => {
-    const consent = store.getConsent(req.params.consentId);
+    const consentId = singleRouteParam(req.params.consentId);
+    if (!consentId) return res.status(404).json({ code: 'CONSENT_NOT_FOUND' });
+    const consent = store.getConsent(consentId);
     if (!consent || consent.subject !== req.user!.subject) return res.status(404).json({ code: 'CONSENT_NOT_FOUND' });
     consent.status = 'REVOKED'; consent.revokedAt = new Date().toISOString();
     return res.json({ consentId: consent.id, status: consent.status });
@@ -38,7 +46,9 @@ export function registerOpenBankingRoutes(app: Express): void {
     return res.status(saved.replayed ? 200 : 202).json({ ...saved, execution: 'NOT_CONNECTED_TO_PAYMENT_RAIL' });
   });
   app.get('/api/v1/open-banking/payments/:paymentId', (req: Request, res: Response) => {
-    const payment = store.getPayment(req.params.paymentId, req.user!.subject);
+    const paymentId = singleRouteParam(req.params.paymentId);
+    if (!paymentId) return res.status(404).json({ code: 'PAYMENT_NOT_FOUND' });
+    const payment = store.getPayment(paymentId, req.user!.subject);
     return payment ? res.json({ payment }) : res.status(404).json({ code: 'PAYMENT_NOT_FOUND' });
   });
   app.post('/internal/v1/open-banking/provider-webhook', (req: Request, res: Response) => {

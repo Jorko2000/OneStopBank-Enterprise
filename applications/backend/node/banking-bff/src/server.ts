@@ -1,7 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import pinoHttp from 'pino-http';
+import { pinoHttp } from 'pino-http';
 import { z } from 'zod';
 import { requireAuthentication, requireAnyRole } from './auth/jwt.js';
 import { ingestBankingEvent, streamBankingEvents, configureDistributedEventBus } from './events/routes.js';
@@ -11,6 +11,11 @@ import { requestMetrics, renderPrometheusMetrics } from './observability/metrics
 import { registerOpenBankingRoutes } from './open-banking/routes.js';
 
 const app = express();
+
+// Keep route parameters safe across Express type/runtime versions.
+function singleRouteParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 const port = Number(process.env.PORT ?? 8091);
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://localhost:5174,http://localhost:4200').split(',').map(x => x.trim());
 app.disable('x-powered-by');
@@ -55,9 +60,9 @@ const upstreams: Record<string, string | undefined> = {
 const operationsServices = new Set(['transactions', 'compliance', 'analytics']);
 app.all('/api/v1/proxy/:service/*', requireAuthentication, async (req, res, next) => {
   try {
-    const service = req.params.service;
-    const upstream = upstreams[service];
-    const relativePath = String(req.params[0] ?? '');
+    const service = singleRouteParam(req.params.service) ?? '';
+    const upstream = service ? upstreams[service] : undefined;
+    const relativePath = singleRouteParam(req.params[0]) ?? '';
     if (!upstream || !/^[a-zA-Z0-9/_-]+$/.test(relativePath) || relativePath.split('/').some(part => part === '.' || part === '..')) {
       return res.status(404).json({ code: 'UPSTREAM_ROUTE_NOT_FOUND' });
     }

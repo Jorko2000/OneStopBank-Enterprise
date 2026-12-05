@@ -1,0 +1,13 @@
+OneStopBank React customer portal Docker hotfix 4
+
+Copy/merge the contents of this folder into your existing OneStopBank-Enterprise project folder, preserving your existing .env file and all database volumes.
+
+Then, from PowerShell in the project root:
+  docker compose config -q
+  .\scripts\start-customer-portal.ps1
+
+Or manually:
+  docker compose --profile frontend --profile integration up -d --build customer-portal banking-bff
+
+Open http://localhost:5173/.
+If you already have `npm run dev` running on port 5173, stop it with Ctrl+C before starting the Docker container.

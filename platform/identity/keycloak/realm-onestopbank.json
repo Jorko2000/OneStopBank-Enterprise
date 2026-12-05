@@ -47,7 +47,6 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "pkceCodeChallengeMethod": "S256",
       "redirectUris": [
         "http://localhost:4200/*"
       ],
@@ -69,7 +68,10 @@
             "userinfo.token.claim": "true"
           }
         }
-      ]
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
     },
     {
       "clientId": "onestopbank-react-customer",
@@ -81,7 +83,6 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "pkceCodeChallengeMethod": "S256",
       "redirectUris": [
         "http://localhost:5173/*"
       ],
@@ -103,7 +104,10 @@
             "userinfo.token.claim": "true"
           }
         }
-      ]
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
     }
   ],
   "defaultRoles": [
